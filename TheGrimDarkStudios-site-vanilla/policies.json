@@ -1,0 +1,8 @@
+[
+  { "pdf": "weirdcore.pdf" },
+  { "pdf": "weirdcore2.pdf", "name": "WeirdCore 2" },
+  { "pdf": "zombie.pdf" },
+  { "pdf": "HorrorWalls.pdf", "name": "Horror Walls: survival horror" },
+  { "pdf": "MurderDocs.pdf", "name": "MurderDocs: True Crime" },
+  { "pdf": "WaifuPuzzleGenerator.pdf" }
+]
