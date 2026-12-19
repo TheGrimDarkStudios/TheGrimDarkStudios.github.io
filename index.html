@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GrimDark Studios</title>
+  <meta name="description" content="GrimDark Studios — grimdark retro horror and action games. Home and privacy policies.">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html"><b>GrimDark Studios</b></a>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="#policies">Privacy policies</a>
+        <a href="https://the-grimdarkstudios.itch.io/" target="_blank" rel="noopener">itch.io</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <img class="logo" src="assets/logo.png" alt="GrimDark Studios logo">
+      <p class="bio">
+        GrimDark Studios is an independent game studio crafting retro-flavoured
+        horror and action games — pixelated dread, dark corridors and that
+        unmistakable grimdark atmosphere. We build small, atmospheric
+        experiences for mobile and PC.
+      </p>
+      <div class="btns">
+        <a class="btn" href="https://play.google.com/store/apps/dev?id=6484105788238044544" target="_blank" rel="noopener">Our games on Google Play</a>
+        <a class="btn ghost" href="https://the-grimdarkstudios.itch.io/" target="_blank" rel="noopener">Play on itch.io</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shots">
+        <img src="assets/game-hall.jpg" alt="In-game screenshot">
+        <img src="assets/game-combat.png" alt="In-game screenshot">
+      </div>
+    </section>
+
+    <section class="section" id="policies">
+      <h2>Privacy <span class="accent">policies</span></h2>
+      <p>Select a game to read its privacy policy. Each policy is a standard web
+         page (not a download), served over HTTPS and accessible worldwide.</p>
+      <ul class="card-list" id="policy-list">
+        <li class="card"><p class="meta"><b>Loading policies…</b></p></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>&copy; <span id="year"></span> GrimDark Studios. &nbsp;·&nbsp;
+      <a href="https://play.google.com/store/apps/dev?id=6484105788238044544" target="_blank" rel="noopener">Google Play</a> &nbsp;·&nbsp;
+      <a href="https://the-grimdarkstudios.itch.io/" target="_blank" rel="noopener">itch.io</a> &nbsp;·&nbsp;
+      <a href="mailto:thegrimdarkstudios@gmail.com">Contact</a></p>
+    </div>
+  </footer>
+
+  <script src="assets/js/pdf.min.js"></script>
+  <script src="assets/js/policy-render.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    async function buildList() {
+      const listEl = document.getElementById("policy-list");
+      let entries = [];
+      try {
+        entries = await (await fetch("policies.json", { cache: "no-store" })).json();
+      } catch (e) {
+        listEl.innerHTML = '<li class="card"><p class="meta"><b>Could not load policies.json</b></p></li>';
+        return;
+      }
+      if (!entries.length) {
+        listEl.innerHTML = '<li class="card"><p class="meta"><em>No policies published yet.</em></p></li>';
+        return;
+      }
+      // Normalise entries: "file.pdf" or { pdf, name, updated }
+      entries = entries.map((e) => (typeof e === "string" ? { pdf: e } : e));
+
+      const cards = await Promise.all(entries.map(async (e) => {
+        const slug = e.pdf.replace(/\.pdf$/i, "");
+        let name = e.name || prettyName(slug);
+        let updated = e.updated || "";
+        if (!e.name || !e.updated) {
+          try {
+            const meta = await policyMeta("assets/pdf/" + e.pdf, name);
+            name = e.name || meta.game || name;
+            updated = e.updated || meta.date || "";
+          } catch (_) {}
+        }
+        const sub = updated ? `<span>Updated ${updated}</span>` : "";
+        return `<li class="card">
+          <p class="meta"><b>${name}</b>${sub}</p>
+          <a class="btn" href="policy.html?game=${encodeURIComponent(slug)}">Read policy</a>
+        </li>`;
+      }));
+      listEl.innerHTML = cards.join("");
+    }
+    buildList();
+  </script>
+</body>
+</html>
